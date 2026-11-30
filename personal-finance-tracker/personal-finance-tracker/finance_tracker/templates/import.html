@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Import / Export{% endblock %}
+{% block content %}
+<h1>Import / Export</h1>
+<section class="card">
+  <h2>Export</h2>
+  <p>Download all transactions as a CSV file. It does not include budgets.</p>
+  <a class="button" href="{{ url_for('main.export_data') }}">Download CSV</a>
+</section>
+
+<form class="card stack" method="post" enctype="multipart/form-data">
+  <h2>Import</h2>
+  <p>Required columns: <code>date, type, category, amount</code>. Optional: <code>description</code>.
+     Dates use <code>YYYY-MM-DD</code>; type is <code>income</code> or <code>expense</code>.</p>
+  <p class="empty">If any row has an error, nothing is imported. Importing the same file twice creates duplicates. Maximum file size: 2 MB.</p>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>CSV file <input type="file" name="file" accept=".csv,text/csv" required></label>
+  <button type="submit">Import</button>
+</form>
+{% endblock %}

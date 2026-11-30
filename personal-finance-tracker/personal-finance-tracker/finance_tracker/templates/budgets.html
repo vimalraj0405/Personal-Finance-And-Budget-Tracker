@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% from "_macros.html" import month_switcher %}
+{% block title %}Budgets{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Monthly budgets</h1>
+  {{ month_switcher(nav, 'main.budgets') }}
+  <form method="post" action="{{ url_for('main.copy_budgets') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="month" value="{{ nav.month }}">
+    <button type="submit" class="ghost">Copy previous month</button>
+  </form>
+</div>
+
+<form class="card stack" method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="month" value="{{ nav.month }}">
+  <p class="empty">Leave a box blank (or enter 0) for no budget.</p>
+  {% for c in categories %}
+    {% set field = 'budget_%d' % c.id %}
+    <label class="budget-row">{{ c.name }}
+      <input type="text" inputmode="decimal" name="{{ field }}"
+             value="{% if submitted is not none %}{{ submitted.get(field, '') }}{% elif c.id in current %}{{ current[c.id] | amount_input }}{% endif %}">
+    </label>
+  {% else %}
+    <p>Add an expense category first.</p>
+  {% endfor %}
+  <button type="submit">Save budgets</button>
+</form>
+{% endblock %}

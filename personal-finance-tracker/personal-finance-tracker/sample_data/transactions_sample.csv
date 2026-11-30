@@ -1,0 +1,11 @@
+date,type,category,amount,description
+2026-11-01,income,Salary,85000.00,Monthly salary
+2026-11-02,expense,Rent,22000.00,House rent
+2026-11-04,expense,Groceries,4350.00,Supermarket
+2026-11-07,expense,Utilities,2180.00,Electricity and internet
+2026-11-09,expense,Transport,1500.00,Metro card recharge
+2026-11-12,expense,Dining Out,1840.50,Dinner with friends
+2026-11-15,income,Freelance,12000.00,Side project
+2026-11-18,expense,Groceries,3920.75,Vegetables and staples
+2026-11-21,expense,Entertainment,799.00,Streaming subscription
+2026-11-27,expense,Health,950.00,Pharmacy

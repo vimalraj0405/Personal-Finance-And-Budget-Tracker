@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Categories{% endblock %}
+{% block content %}
+<h1>Categories</h1>
+<form class="card filters" method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Name <input type="text" name="name" maxlength="40" required></label>
+  <label>Type
+    <select name="kind"><option value="expense">Expense</option><option value="income">Income</option></select>
+  </label>
+  <button type="submit">Add category</button>
+</form>
+
+<section class="card">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Name</th><th>Type</th><th class="num">Transactions</th><th>Actions</th></tr></thead>
+      <tbody>
+      {% for c in categories %}
+        <tr>
+          <td>{{ c.name }}</td><td>{{ c.kind }}</td><td class="num">{{ c.uses }}</td>
+          <td class="actions">
+            {% if c.uses == 0 %}
+              <form method="post" action="{{ url_for('main.delete_category', category_id=c.id) }}" data-confirm="Delete this category and any budgets set for it?">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="link danger">Delete</button>
+              </form>
+            {% else %}<span class="empty">In use</span>{% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

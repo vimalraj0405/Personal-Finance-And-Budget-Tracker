@@ -1,0 +1,17 @@
+{# SVG bars are used so that no inline CSS is needed (strict Content-Security-Policy). #}
+{% macro bar(value, maximum, tone) -%}
+  <svg class="bar {{ tone }}" aria-hidden="true">
+    <rect class="track" width="100%" height="100%" rx="4"/>
+    {% if value > 0 and maximum > 0 %}
+      <rect class="fill" width="{{ [value * 100 / maximum, 100] | min | round(1) }}%" height="100%" rx="4"/>
+    {% endif %}
+  </svg>
+{%- endmacro %}
+
+{% macro month_switcher(nav, endpoint) -%}
+  <div class="month-switcher">
+    {% if nav.previous %}<a class="button ghost" href="{{ url_for(endpoint, month=nav.previous) }}" aria-label="Previous month">&larr;</a>{% endif %}
+    <strong>{{ nav.label }}</strong>
+    {% if nav.next %}<a class="button ghost" href="{{ url_for(endpoint, month=nav.next) }}" aria-label="Next month">&rarr;</a>{% endif %}
+  </div>
+{%- endmacro %}

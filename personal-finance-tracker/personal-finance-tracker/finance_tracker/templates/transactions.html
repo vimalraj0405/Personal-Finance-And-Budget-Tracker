@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Transactions{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Transactions</h1>
+  <a class="button" href="{{ url_for('main.new_transaction') }}">+ Add transaction</a>
+</div>
+
+<form class="card filters" method="get">
+  <label>Month (blank = all)
+    <input type="month" name="month" value="{{ month }}">
+  </label>
+  <label>Category
+    <select name="category_id">
+      <option value="">All</option>
+      {% for c in categories %}
+        <option value="{{ c.id }}" {% if c.id == category_id %}selected{% endif %}>{{ c.name }} ({{ c.kind }})</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Search description
+    <input type="search" name="q" value="{{ search }}">
+  </label>
+  <button type="submit">Filter</button>
+</form>
+
+<section class="card">
+  <p><strong>{{ rows | length }}</strong> shown · Income <span class="positive">{{ income | money }}</span> · Expenses <span class="negative">{{ expense | money }}</span></p>
+  {% if rows %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Date</th><th>Category</th><th>Description</th><th class="num">Amount</th><th>Actions</th></tr></thead>
+      <tbody>
+      {% for row in rows %}
+        <tr>
+          <td>{{ row.occurred_on }}</td><td>{{ row.category }}</td><td>{{ row.note }}</td>
+          <td class="num {{ 'positive' if row.kind == 'income' else 'negative' }}">{{ '+' if row.kind == 'income' else '−' }}{{ row.amount_minor | money }}</td>
+          <td class="actions">
+            <a href="{{ url_for('main.edit_transaction', tx_id=row.id) }}">Edit</a>
+            <form method="post" action="{{ url_for('main.delete_transaction', tx_id=row.id) }}" data-confirm="Delete this transaction?">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="month" value="{{ month }}">
+              <button type="submit" class="link danger">Delete</button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <p class="empty">No transactions match these filters.</p>
+  {% endif %}
+</section>
+{% endblock %}

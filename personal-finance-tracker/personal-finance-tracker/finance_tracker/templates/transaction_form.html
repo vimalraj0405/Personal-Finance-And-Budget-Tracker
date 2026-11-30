@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if editing else 'Add' }} transaction{% endblock %}
+{% block content %}
+<h1>{{ 'Edit' if editing else 'Add' }} transaction</h1>
+<form class="card stack" method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Date
+    <input type="date" name="date" value="{{ values.get('date', '') }}" required>
+  </label>
+  <label>Amount
+    <input type="text" name="amount" inputmode="decimal" placeholder="1250.50" value="{{ values.get('amount', '') }}" required>
+  </label>
+  <label>Category (this decides income or expense)
+    <select name="category_id" required>
+      <option value="">Choose…</option>
+      {% for kind, title in [('expense', 'Expense'), ('income', 'Income')] %}
+        <optgroup label="{{ title }}">
+          {% for c in categories if c.kind == kind %}
+            <option value="{{ c.id }}" {% if c.id|string == values.get('category_id') %}selected{% endif %}>{{ c.name }}</option>
+          {% endfor %}
+        </optgroup>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Description (optional)
+    <input type="text" name="note" maxlength="200" value="{{ values.get('note', '') }}">
+  </label>
+  <div class="row">
+    <button type="submit">Save</button>
+    <a class="button ghost" href="{{ url_for('main.transactions') }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% from "_macros.html" import bar, month_switcher %}
+{% block content %}
+<div class="page-head">
+  <h1>Dashboard</h1>
+  {{ month_switcher(nav, 'main.dashboard') }}
+  <a class="button" href="{{ url_for('main.new_transaction') }}">+ Add transaction</a>
+</div>
+
+<section class="stats">
+  <article><span>Income</span><strong class="positive">{{ totals.income | money }}</strong></article>
+  <article><span>Expenses</span><strong class="negative">{{ totals.expense | money }}</strong></article>
+  <article><span>Net savings</span><strong class="{{ 'negative' if totals.net < 0 else '' }}">{{ totals.net | money }}</strong></article>
+  <article><span>Savings rate</span><strong>{{ '%d%%' % savings_rate if savings_rate is not none else '–' }}</strong></article>
+</section>
+
+<div class="columns">
+  <section class="card">
+    <h2>Budgets</h2>
+    {% for item in budgets %}
+      <div class="meter">
+        <div class="meter-head">
+          <span>{{ item.name }}</span>
+          <span>{{ item.spent | money }} of {{ item.budget | money }}</span>
+        </div>
+        {{ bar(item.spent, item.budget, item.state) }}
+        <small class="{{ item.state }}">
+          {% if item.state == 'over' %}Over budget by {{ (-item.remaining) | money }}
+          {% else %}{{ item.percent }}% used · {{ item.remaining | money }} left{% endif %}
+        </small>
+      </div>
+    {% else %}
+      <p class="empty">No budgets for this month. <a href="{{ url_for('main.budgets', month=nav.month) }}">Set budgets</a></p>
+    {% endfor %}
+  </section>
+
+  <section class="card">
+    <h2>Spending by category</h2>
+    {% for row in spending %}
+      <div class="meter">
+        <div class="meter-head"><span>{{ row.name }}</span><span>{{ row.total | money }}</span></div>
+        {{ bar(row.total, spending_max, 'neutral') }}
+      </div>
+    {% else %}
+      <p class="empty">No expenses recorded this month.</p>
+    {% endfor %}
+  </section>
+</div>
+
+<section class="card">
+  <h2>Last 6 months</h2>
+  <div class="table-wrap">
+    <table class="trend">
+      <thead><tr><th>Month</th><th class="wide-only">Income and expenses</th><th class="num">Income</th><th class="num">Expenses</th><th class="num">Net</th></tr></thead>
+      <tbody>
+      {% for row in trend %}
+        <tr>
+          <td>{{ row.label }}</td>
+          <td class="trend-bars wide-only">{{ bar(row.income, trend_max, 'ok') }}{{ bar(row.expense, trend_max, 'expense') }}</td>
+          <td class="num">{{ row.income | money }}</td>
+          <td class="num">{{ row.expense | money }}</td>
+          <td class="num {{ 'negative' if row.net < 0 else '' }}">{{ row.net | money }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Recent transactions</h2>
+  {% if recent %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Date</th><th>Category</th><th class="wide-only">Description</th><th class="num">Amount</th></tr></thead>
+      <tbody>
+      {% for row in recent %}
+        <tr>
+          <td>{{ row.occurred_on }}</td><td>{{ row.category }}</td><td class="wide-only">{{ row.note }}</td>
+          <td class="num {{ 'positive' if row.kind == 'income' else 'negative' }}">{{ '+' if row.kind == 'income' else '−' }}{{ row.amount_minor | money }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <p class="empty">Nothing here yet.</p>
+  {% endif %}
+</section>
+{% endblock %}
